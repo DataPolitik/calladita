@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calladita on Instagram</title>
+<meta name="description" content="How Instagram reacted to Feijóo's “y usted, calladita” to Ada Colau in the 26 Nov 2026 debate: 289 posts tracked by Data Politik.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+:root{
+  --color-bg:#f7f8f8; --color-panel:#ffffff; --color-fg:#15191c; --color-fg-muted:#5b6670;
+  --color-border-line:#e1e5e7; --color-ok:#1b8a5a; --color-warn:#b7791f; --color-bad:#c2413b;
+  --c1:#13a3a8; --c2:#7a8691; --c3:#d0533f; --c4:#e3a21a;
+  --cds-chart-grid:#e9eded; --cds-chart-axis:#c9d0d3; --cds-chart-reference:#13a3a8;
+  --cds-text-secondary:#5b6670; --cds-surface-popover:#ffffff; --cds-border:#d9dfe2;
+  --cds-shadow-popover:0 6px 24px rgba(16,24,32,.12);
+  --font-anthropic-sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-anthropic-serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --cds-font-size-caption:.8125rem; --cds-font-size-body:.9375rem; --cds-font-size-heading:1.125rem; --cds-font-size-title:clamp(1.75rem,4vw,2.5rem);
+  --cds-font-weight-medium:600;
+  --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:16px; --cds-gap-lg:24px; --cds-gap-xl:32px;
+  --cds-pad-sm:8px; --cds-pad-md:12px; --cds-pad-lg:20px; --cds-radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --color-bg:#0f1416; --color-panel:#161d20; --color-fg:#e8eced; --color-fg-muted:#9aa6ad;
+    --color-border-line:#263136; --color-bad:#ef6b5e;
+    --c1:#2cc3c8; --c2:#8d99a3; --c3:#ef6b5e; --c4:#f0b43a;
+    --cds-chart-grid:#222b2f; --cds-chart-axis:#36434a; --cds-chart-reference:#2cc3c8;
+    --cds-text-secondary:#9aa6ad; --cds-surface-popover:#1c2428; --cds-border:#2f3b41;
+    --cds-shadow-popover:0 6px 24px rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);line-height:1.45;-webkit-font-smoothing:antialiased}
+#dash-root{max-width:1120px;margin:0 auto;padding-block:32px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.dash-select{appearance:none;font:inherit;color:var(--color-fg);background-color:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 30px 6px 10px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px;background-repeat:no-repeat;max-width:100%}
+.dash-select:focus-visible,a:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.dash-skeleton{color:transparent!important;background:var(--color-border-line);border-radius:6px}
+.dash-skeleton>*{visibility:hidden}
+@media (prefers-reduced-motion: no-preference){.dash-skeleton{animation:sk 1.2s ease-in-out infinite alternate}@keyframes sk{from{opacity:.55}to{opacity:1}}}
+.site-foot{margin-top:var(--cds-gap-xl);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.site-foot a{color:inherit}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+/* Minimal stand-in for the Claude dashboard runtime: one JSON dataset, calcs and drawings. */
+(function () {
+  const calcs = {}, draws = {}, onDataFns = [];
+  let posts = {status: 'loading', data: []};
+  function run(name) {
+    const fn = draws[name];
+    if (!fn) return;
+    document.querySelectorAll('[data-draw="' + name + '"]').forEach(function (el) {
+      try { (typeof fn === 'function' ? fn : fn.update)(el); } catch (e) { console.error(name, e); }
+    });
+  }
+  function all() {
+    onDataFns.forEach(function (f) { try { f(); } catch (e) { console.error(e); } });
+    Object.keys(draws).forEach(run);
+  }
+  window.dash = {
+    colors: ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)'],
+    data: function (id) {
+      if (id === 'posts') return posts;
+      const c = calcs[id];
+      if (!c) return {status: 'missing', data: []};
+      if (posts.status !== 'ok') return {status: posts.status, data: null};
+      if (!c.cache) c.cache = c.fn.apply(null, c.inputs.map(function (i) { return window.dash.data(i).data; }));
+      return {status: 'ok', data: c.cache};
+    },
+    calc: function (id, spec) { calcs[id] = Object.assign({}, spec, {cache: null}); },
+    loader: function () {},
+    draw: function (name, fn) { if (fn) { draws[name] = fn; } else { run(name); } },
+    onData: function (fn) { onDataFns.push(fn); },
+    params: function () { return {}; }, setParams: function () {}, resetParams: function () {},
+    setLink: function () {}, refresh: function () {},
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    all();
+    fetch('data/posts.json')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { posts = {status: 'ok', data: d}; })
+      .catch(function () { posts = {status: 'error', data: []}; })
+      .then(function () { Object.keys(calcs).forEach(function (k) { calcs[k].cache = null; }); all(); });
+    let t;
+    window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(all, 150); });
+  });
+})();
+</script>
+</head>
+<body>
+<div id="dash-root">
+<style>
+.cl-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-xl)}
+.cl-brand{display:flex;align-items:center;justify-content:space-between;gap:var(--cds-gap-md);flex-wrap:wrap-reverse}
+.cl-logo{display:block;height:64px;width:auto;max-width:100%;background:#fff;border-radius:var(--cds-radius);padding:6px 10px;flex:none}
+.cl-head h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0;text-wrap:balance}
+.cl-lede{max-width:68ch;margin:var(--cds-gap-sm) 0 0;line-height:1.55}
+.cl-lede b{font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+.cl-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-xs) 0 0}
+.cl-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--cds-gap-md)}
+.cl-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.cl-lab{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.05em}
+.cl-num{font-family:var(--font-anthropic-serif);font-weight:400;font-size:2rem;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:var(--cds-gap-xs)}
+.cl-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-xs)}
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-md)}
+.cl-card h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0;text-wrap:balance}
+.cl-desc{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:var(--cds-gap-xs) 0 var(--cds-gap-md)}
+.cl-chart{position:relative;min-height:240px}
+.cl-chart svg{display:block;width:100%;overflow:visible}
+.cl-chart .tick text,.cl-chart text.cl-lbl{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.cl-chart .tick line{stroke:var(--cds-chart-grid)}
+.cl-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm);font-size:var(--cds-font-size-caption);max-width:260px;z-index:5;line-height:1.4}
+.cl-tip .cl-muted{color:var(--cds-text-secondary)}
+.cl-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs) var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-sm)}
+.cl-legend span{display:inline-flex;align-items:center;gap:6px}
+.cl-sw{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+.cl-bars{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.cl-bar-top{display:flex;justify-content:space-between;gap:var(--cds-gap-sm);font-size:var(--cds-font-size-body);min-width:0}
+.cl-bar-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-bar-name a{color:inherit;text-decoration:none;font-weight:var(--cds-font-weight-medium)}
+.cl-bar-name a:hover,.cl-bar-name a:focus-visible{text-decoration:underline}
+.cl-bar-name .cl-cap{color:var(--color-fg-muted)}
+.cl-bar-val{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--color-fg-muted)}
+.cl-bar-val b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.cl-track{height:8px;border-radius:4px;background:var(--cds-chart-grid);margin-top:4px;overflow:hidden}
+.cl-fill{height:100%;border-radius:4px}
+.cl-filters{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin-bottom:var(--cds-gap-md)}
+.cl-search{flex:1 1 220px;min-width:0;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg);font:inherit}
+.cl-search:focus-visible{outline:2px solid var(--cds-chart-reference);outline-offset:1px}
+.cl-count{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-sm)}
+.cl-tablewrap{overflow:auto;max-height:620px;border-top:1px solid var(--color-border-line)}
+.cl-table{width:100%;border-collapse:collapse}
+.cl-table th{position:sticky;top:0;background:var(--color-panel);text-align:left;font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);padding:8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap;z-index:1}
+.cl-table td{padding:8px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.cl-table td.cl-n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cl-table td.cl-nw{white-space:nowrap}
+.cl-table td.cl-captd{min-width:240px;max-width:460px}
+.cl-table a{color:inherit}
+.cl-pill{display:inline-flex;align-items:center;gap:6px;font-size:var(--cds-font-size-caption);white-space:nowrap}
+.cl-tier-probable{color:var(--color-fg-muted);font-style:italic}
+.cl-media{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.cl-foot summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.cl-foot p,.cl-foot li{max-width:70ch;line-height:1.55;color:var(--color-fg-muted)}
+.cl-err{color:var(--color-bad);font-size:var(--cds-font-size-body)}
+</style>
+
+<div class="cl-wrap">
+  <header class="cl-head" id="summary">
+    <div class="cl-brand">
+      <h1>Calladita on Instagram</h1>
+      <img class="cl-logo" src="logo.png" alt="Data Politik · Heurística">
+    </div>
+    <p class="cl-lede">Between <b data-draw="t-first" data-source="summary" data-field="first_day" data-row="0" class="dash-skeleton">—</b> and <b data-draw="t-last" data-source="summary" data-field="last_day" data-row="0" class="dash-skeleton">—</b>, <b data-draw="t-posts" data-source="summary" data-field="posts" data-row="0" class="dash-skeleton">—</b> Instagram posts picked up Feijóo's “y usted, calladita” to Ada Colau. <b data-draw="t-pct" data-source="summary" data-field="pushback_pct" data-row="0" class="dash-skeleton">—</b>% of them push back on the remark, and the most-liked, from <b data-draw="t-top" data-source="summary" data-field="top_account" data-row="0" class="dash-skeleton">—</b>, has <b data-draw="t-toplikes" data-source="summary" data-field="top_likes" data-row="0" class="dash-skeleton">—</b> likes.</p>
+    <p class="cl-sub">Snapshot of public posts found on 29 Nov 2026, election day. The debate aired on 26 Nov.</p>
+  </header>
+
+  <section class="cl-tiles" id="headline">
+    <div class="cl-card cl-tile" id="tile-posts">
+      <div class="cl-lab">Posts tracked</div>
+      <div class="cl-num dash-skeleton" data-draw="k-posts" data-source="summary" data-field="posts" data-row="0">—</div>
+      <div class="cl-note"><span data-draw="k-confirmed" data-source="summary" data-field="confirmed" data-row="0" class="dash-skeleton">—</span> confirmed by caption</div>
+    </div>
+    <div class="cl-card cl-tile" id="tile-likes">
+      <div class="cl-lab">Likes on those posts</div>
+      <div class="cl-num dash-skeleton" data-draw="k-likes" data-source="summary" data-field="likes" data-row="0">—</div>
+      <div class="cl-note"><span data-draw="k-hidden" data-source="summary" data-field="likes_hidden" data-row="0" class="dash-skeleton">—</span> posts hide their count</div>
+    </div>
+    <div class="cl-card cl-tile" id="tile-pushback">
+      <div class="cl-lab">Push back on the remark</div>
+      <div class="cl-num"><span class="dash-skeleton" data-draw="k-pct" data-source="summary" data-field="pushback_pct" data-row="0">—</span>%</div>
+      <div class="cl-note"><span data-draw="k-defends" data-source="by_stance" data-field="posts" data-where="stance=Defends%20Feij%C3%B3o" class="dash-skeleton">—</span> posts defend Feijóo</div>
+    </div>
+    <div class="cl-card cl-tile" id="tile-videos">
+      <div class="cl-lab">Videos and reels</div>
+      <div class="cl-num dash-skeleton" data-draw="k-videos" data-source="summary" data-field="videos" data-row="0">—</div>
+      <div class="cl-note">the rest are images, memes and carousels</div>
+    </div>
+  </section>
+
+  <section class="cl-grid">
+    <div class="cl-card" id="per-day">
+      <h2>Posts per day</h2>
+      <p class="cl-desc">Most reactions landed the day after the debate.</p>
+      <div class="cl-chart dash-skeleton" data-draw="days" data-source="posts"></div>
+      <div class="cl-legend" aria-hidden="true">
+        <span><i class="cl-sw" data-sw="0"></i>Pushes back on the remark</span>
+        <span><i class="cl-sw" data-sw="1"></i>News &amp; analysis</span>
+        <span><i class="cl-sw" data-sw="2"></i>Defends Feijóo</span>
+        <span><i class="cl-sw" data-sw="3"></i>Colau dancing “Callaíta”</span>
+      </div>
+    </div>
+    <div class="cl-card" id="by-stance">
+      <h2>What the posts say</h2>
+      <p class="cl-desc">Stance read from each caption, so treat it as approximate.</p>
+      <div class="cl-bars dash-skeleton" data-draw="stance" data-source="by_stance" style="min-height:200px"></div>
+    </div>
+  </section>
+
+  <section class="cl-card" id="most-liked">
+    <h2>Most-liked posts</h2>
+    <p class="cl-desc">The ten posts with the most likes. Click an account to open the post.</p>
+    <div class="cl-bars dash-skeleton" data-draw="top" data-source="posts" style="min-height:320px"></div>
+  </section>
+
+  <section class="cl-card" id="all-posts">
+    <h2>Every post</h2>
+    <p class="cl-desc">Sorted by likes. “Probable” posts appeared under the calladita hashtags but their caption doesn't name the remark.</p>
+    <div class="cl-filters">
+      <input class="cl-search" id="cl-search" type="search" placeholder="Search accounts or captions" aria-label="Search accounts or captions">
+      <select class="dash-select" id="cl-stance" data-draw="stance-opts" aria-label="Stance"></select>
+      <select class="dash-select" id="cl-tier" aria-label="Confidence">
+        <option value="">Confirmed and probable</option>
+        <option value="confirmed">Confirmed only</option>
+        <option value="probable">Probable only</option>
+      </select>
+    </div>
+    <p class="cl-count" data-draw="count">—</p>
+    <div class="cl-tablewrap">
+      <table class="cl-table" data-source="posts" data-row-key="post">
+        <thead><tr>
+          <th data-field="date">Date</th>
+          <th data-field="account">Account</th>
+          <th data-field="caption">Caption</th>
+          <th data-field="stance">Stance</th>
+          <th data-field="likes" style="text-align:right">Likes</th>
+          <th data-field="tier">Confidence</th>
+        </tr></thead>
+        <tbody data-draw="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="cl-foot" id="method">
+    <details>
+      <summary>How these posts were found</summary>
+      <ul>
+        <li>Instagram hashtag and keyword searches (#calladita, #ustedcalladita, #calladitas, #calladito, #nicalladitas, #adacolau, #feijoo, #debatea4, #lafuerzadelasmujeres, “feijoo colau”), plus recent posts on 13 accounts including Ada Colau, Frente Amplio, PSOE, Pedro Sánchez, Sumar and the influencers named in the press.</li>
+        <li>Only posts published after the debate on 26 Nov were kept, and each caption was read to decide whether it is about the remark.</li>
+        <li>Instagram search shows a sample, not everything, so this is a large slice of the conversation rather than all of it. Private accounts and stories are not included. Stories by Ester Expósito, Jessica Goicoechea and Alba Carrillo were reported in the press but had expired.</li>
+        <li>Stance labels come from reading captions and account types. Posts with no caption fall into “Pushes back on the remark” by default, so that group is slightly overstated.</li>
+      </ul>
+    </details>
+  </footer>
+</div>
+
+<script>
+window.CL = {
+  STANCES: ['Pushes back on the remark', 'News & analysis', 'Defends Feijóo', 'Colau dancing "Callaíta"'],
+  LABELS: {'Colau dancing "Callaíta"': 'Colau dancing “Callaíta”'},
+  color(s) { const i = CL.STANCES.indexOf(s); return dash.colors[(i < 0 ? 0 : i) % dash.colors.length]; },
+  label(s) { return CL.LABELS[s] || s; },
+  fmt: d3.format(','),
+  short(n) { return n >= 10000 ? d3.format('.3~s')(n).replace('k', 'K') : d3.format(',')(n); },
+  day: d3.utcFormat('%a %-d %b'),
+  dayLong: d3.utcFormat('%-d %B'),
+  parse: d3.utcParse('%Y-%m-%d'),
+  safe(u) { return typeof u === 'string' && /^https:\/\//.test(u) ? u : null; },
+  state: {q: '', stance: '', tier: ''},
+};
+
+dash.calc('summary', {
+  inputs: ['posts'],
+  title: 'Headline figures',
+  description: 'Counts, like totals and the most-liked post across every tracked post.',
+  fn: (posts) => {
+    const n = posts.length;
+    const likes = posts.reduce((a, p) => a + (p.likes || 0), 0);
+    const pushback = posts.filter((p) => p.stance === 'Pushes back on the remark').length;
+    let top = null;
+    posts.forEach((p) => { if (p.likes != null && (!top || p.likes > top.likes)) top = p; });
+    const days = posts.map((p) => p.date).sort();
+    return [{
+      posts: n,
+      confirmed: posts.filter((p) => p.tier === 'confirmed').length,
+      likes: likes,
+      likes_hidden: posts.filter((p) => p.likes == null).length,
+      videos: posts.filter((p) => p.media === 'video').length,
+      pushback: pushback,
+      pushback_pct: n ? Math.round((pushback / n) * 100) : 0,
+      top_account: top ? top.account : '',
+      top_likes: top ? top.likes : 0,
+      first_day: days[0] || '',
+      last_day: days[days.length - 1] || '',
+    }];
+  },
+});
+
+dash.calc('by_stance', {
+  inputs: ['posts'],
+  title: 'Posts by stance',
+  description: 'How many posts, and how many likes, fall under each stance label.',
+  fn: (posts) => {
+    const order = ['Pushes back on the remark', 'News & analysis', 'Defends Feijóo', 'Colau dancing "Callaíta"'];
+    return order.map((stance) => {
+      const group = posts.filter((p) => p.stance === stance);
+      return {
+        stance: stance,
+        posts: group.length,
+        likes: group.reduce((a, p) => a + (p.likes || 0), 0),
+        share: posts.length ? Math.round((group.length / posts.length) * 1000) / 10 : 0,
+      };
+    });
+  },
+});
+
+dash.onData(() => {
+  document.querySelectorAll('.cl-sw').forEach((el) => {
+    el.style.background = dash.colors[Number(el.dataset.sw) % dash.colors.length];
+  });
+});
+
+document.querySelectorAll('#cl-search').forEach((el) => {
+  el.addEventListener('input', () => { CL.state.q = el.value.trim().toLowerCase(); dash.draw('rows'); dash.draw('count'); });
+});
+document.querySelectorAll('#cl-tier').forEach((el) => {
+  el.addEventListener('change', () => { CL.state.tier = el.value; dash.draw('rows'); dash.draw('count'); });
+});
+
+function clText(name, field, format) {
+  dash.draw(name, (el) => {
+    const s = dash.data('summary');
+    if (s.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    if (s.status !== 'ok' || !s.data || !s.data[0]) { el.textContent = '—'; return; }
+    el.textContent = format(s.data[0][field]);
+  });
+}
+clText('t-first', 'first_day', (v) => (v ? CL.dayLong(CL.parse(v)) : '—'));
+clText('t-last', 'last_day', (v) => (v ? CL.dayLong(CL.parse(v)) : '—'));
+clText('t-posts', 'posts', CL.fmt);
+clText('t-pct', 'pushback_pct', String);
+clText('t-top', 'top_account', String);
+clText('t-toplikes', 'top_likes', CL.fmt);
+clText('k-posts', 'posts', CL.fmt);
+clText('k-confirmed', 'confirmed', CL.fmt);
+clText('k-likes', 'likes', (v) => CL.short(v));
+clText('k-hidden', 'likes_hidden', CL.fmt);
+clText('k-pct', 'pushback_pct', String);
+clText('k-videos', 'videos', CL.fmt);
+
+dash.draw('k-defends', (el) => {
+  const s = dash.data('by_stance');
+  if (s.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  const row = s.status === 'ok' && s.data ? s.data.find((r) => r.stance === 'Defends Feijóo') : null;
+  el.textContent = row ? CL.fmt(row.posts) : '—';
+});
+
+function clFail(el, d) {
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  if (d.status === 'error') {
+    const p = document.createElement('p');
+    p.className = 'cl-err';
+    p.textContent = 'The post list didn’t load, so this part can’t be drawn.';
+    el.append(p);
+  } else {
+    el.textContent = '—';
+  }
+}
+
+dash.draw('days', (el) => {
+  const d = dash.data('posts');
+  if (d.status === 'loading') return;
+  if (d.status !== 'ok') { clFail(el, d); return; }
+  el.classList.remove('dash-skeleton');
+  const posts = d.data;
+  const S = CL.STANCES;
+  const days = Array.from(new Set(posts.map((p) => p.date))).sort();
+  const rows = days.map((day) => {
+    const o = {day: day, total: 0};
+    S.forEach((s) => { o[s] = posts.filter((p) => p.date === day && p.stance === s).length; o.total += o[s]; });
+    return o;
+  });
+  const W = Math.max(260, el.clientWidth || 320), H = 240, m = {t: 22, r: 4, b: 26, l: 34};
+  const x = d3.scaleBand(days, [m.l, W - m.r]).padding(0.28);
+  const y = d3.scaleLinear([0, d3.max(rows, (r) => r.total) || 1], [H - m.b, m.t]).nice();
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg')
+    .attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', 'Posts per day from 26 to 29 November, stacked by stance');
+  svg.append('g').attr('transform', `translate(${m.l},0)`)
+    .call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickPadding(6))
+    .call((g) => g.select('.domain').remove());
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+    .call(d3.axisBottom(x).tickFormat((v) => CL.day(CL.parse(v))).tickSize(0).tickPadding(8))
+    .call((g) => g.select('.domain').remove());
+  const tip = d3.select(el).append('div').attr('class', 'cl-tip').attr('hidden', '');
+  d3.stack().keys(S)(rows).forEach((layer, i) => {
+    svg.append('g').selectAll('rect').data(layer).join('rect')
+      .attr('x', (v) => x(v.data.day)).attr('width', x.bandwidth())
+      .attr('y', (v) => y(v[1])).attr('height', (v) => Math.max(0, y(v[0]) - y(v[1])))
+      .style('fill', CL.color(S[i]))
+      .on('pointermove', (ev, v) => {
+        const [px, py] = d3.pointer(ev, el);
+        tip.selectAll('*').remove();
+        tip.append('div').text(CL.dayLong(CL.parse(v.data.day)));
+        tip.append('div').text(`${CL.label(S[i])}: ${v.data[S[i]]} posts`);
+        tip.append('div').attr('class', 'cl-muted').text(`${v.data.total} posts that day`);
+        tip.attr('hidden', null).style('left', `${Math.min(px + 12, W - 200)}px`).style('top', `${Math.max(0, py - 60)}px`);
+      })
+      .on('pointerleave', () => tip.attr('hidden', ''));
+  });
+  svg.append('g').selectAll('text').data(rows).join('text')
+    .attr('class', 'cl-lbl').attr('text-anchor', 'middle')
+    .attr('x', (r) => x(r.day) + x.bandwidth() / 2).attr('y', (r) => y(r.total) - 6)
+    .text((r) => r.total);
+});
+
+dash.draw('stance', (el) => {
+  const d = dash.data('by_stance');
+  if (d.status === 'loading') return;
+  if (d.status !== 'ok' || !d.data) { clFail(el, d); return; }
+  el.classList.remove('dash-skeleton');
+  const max = d3.max(d.data, (r) => r.posts) || 1;
+  el.replaceChildren(...d.data.map((r) => {
+    const row = document.createElement('div');
+    const top = document.createElement('div'); top.className = 'cl-bar-top';
+    const name = document.createElement('span'); name.className = 'cl-bar-name'; name.textContent = CL.label(r.stance);
+    const val = document.createElement('span'); val.className = 'cl-bar-val';
+    const b = document.createElement('b');
+    b.dataset.source = 'by_stance'; b.dataset.field = 'posts'; b.dataset.where = 'stance=' + encodeURIComponent(r.stance);
+    b.textContent = CL.fmt(r.posts);
+    const sh = document.createElement('span');
+    sh.dataset.source = 'by_stance'; sh.dataset.field = 'share'; sh.dataset.where = 'stance=' + encodeURIComponent(r.stance);
+    sh.textContent = r.share;
+    const lk = document.createElement('span');
+    lk.dataset.source = 'by_stance'; lk.dataset.field = 'likes'; lk.dataset.where = 'stance=' + encodeURIComponent(r.stance);
+    lk.textContent = CL.short(r.likes);
+    val.append(b, ' posts · ', sh, '% · ', lk, ' likes');
+    top.append(name, val);
+    const track = document.createElement('div'); track.className = 'cl-track';
+    const fill = document.createElement('div'); fill.className = 'cl-fill';
+    fill.style.width = `${(r.posts / max) * 100}%`; fill.style.background = CL.color(r.stance);
+    track.append(fill);
+    row.append(top, track);
+    return row;
+  }));
+});
+
+dash.draw('top', (el) => {
+  const d = dash.data('posts');
+  if (d.status === 'loading') return;
+  if (d.status !== 'ok') { clFail(el, d); return; }
+  el.classList.remove('dash-skeleton');
+  const top = d.data.filter((p) => p.likes != null).sort((a, b) => b.likes - a.likes).slice(0, 10);
+  const max = top.length ? top[0].likes : 1;
+  el.replaceChildren(...top.map((p) => {
+    const row = document.createElement('div');
+    const head = document.createElement('div'); head.className = 'cl-bar-top';
+    const name = document.createElement('span'); name.className = 'cl-bar-name';
+    const href = CL.safe(p.url);
+    const a = document.createElement(href ? 'a' : 'span');
+    if (href) { a.href = href; a.target = '_blank'; a.rel = 'noopener'; }
+    a.textContent = p.account;
+    const cap = document.createElement('span'); cap.className = 'cl-cap';
+    cap.textContent = p.caption ? ` · ${p.caption}` : '';
+    name.append(a, cap);
+    name.title = p.caption || '';
+    const val = document.createElement('span'); val.className = 'cl-bar-val';
+    const b = document.createElement('b');
+    b.dataset.source = 'posts'; b.dataset.field = 'likes'; b.dataset.where = 'post=' + encodeURIComponent(p.post);
+    b.textContent = CL.fmt(p.likes);
+    val.append(b);
+    head.append(name, val);
+    const track = document.createElement('div'); track.className = 'cl-track';
+    const fill = document.createElement('div'); fill.className = 'cl-fill';
+    fill.style.width = `${(p.likes / max) * 100}%`; fill.style.background = CL.color(p.stance);
+    track.append(fill);
+    row.append(head, track);
+    return row;
+  }));
+});
+
+dash.draw('stance-opts', (sel) => {
+  sel.replaceChildren(new Option('All stances', ''), ...CL.STANCES.map((s) => new Option(CL.label(s), s)));
+  sel.value = CL.state.stance;
+  sel.onchange = () => { CL.state.stance = sel.value; dash.draw('rows'); dash.draw('count'); };
+});
+
+function clFiltered() {
+  const d = dash.data('posts');
+  if (d.status !== 'ok') return null;
+  const st = CL.state;
+  return d.data.filter((p) =>
+    (!st.stance || p.stance === st.stance) &&
+    (!st.tier || p.tier === st.tier) &&
+    (!st.q || `${p.accounts} ${p.caption}`.toLowerCase().includes(st.q))
+  ).sort((a, b) => (b.likes ?? -1) - (a.likes ?? -1));
+}
+
+dash.draw('count', (el) => {
+  const rows = clFiltered();
+  const d = dash.data('posts');
+  el.textContent = rows ? `Showing ${CL.fmt(rows.length)} of ${CL.fmt(d.data.length)} posts` : '—';
+});
+
+dash.draw('rows', (tb) => {
+  const d = dash.data('posts');
+  tb.replaceChildren();
+  if (d.status === 'error') {
+    const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6; td.className = 'cl-err';
+    td.textContent = 'The post list didn’t load.';
+    return;
+  }
+  const rows = clFiltered();
+  if (!rows) return;
+  if (!rows.length) {
+    const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6;
+    td.textContent = 'No posts match these filters.';
+    return;
+  }
+  rows.forEach((p) => {
+    const tr = tb.insertRow();
+    tr.dataset.key = encodeURIComponent(p.post);
+    const c1 = tr.insertCell(); c1.className = 'cl-nw'; c1.textContent = p.date ? CL.day(CL.parse(p.date)) : '';
+    const c2 = tr.insertCell(); c2.className = 'cl-nw';
+    const href = CL.safe(p.url);
+    const a = document.createElement(href ? 'a' : 'span');
+    if (href) { a.href = href; a.target = '_blank'; a.rel = 'noopener'; }
+    a.textContent = p.account;
+    c2.append(a);
+    if (p.media === 'video') { const m = document.createElement('div'); m.className = 'cl-media'; m.textContent = 'video'; c2.append(m); }
+    const c3 = tr.insertCell(); c3.className = 'cl-captd'; c3.textContent = p.caption || '';
+    const c4 = tr.insertCell();
+    const pill = document.createElement('span'); pill.className = 'cl-pill';
+    const sw = document.createElement('i'); sw.className = 'cl-sw'; sw.style.background = CL.color(p.stance);
+    pill.append(sw, CL.label(p.stance));
+    c4.append(pill);
+    const c5 = tr.insertCell(); c5.className = 'cl-n'; c5.textContent = p.likes == null ? 'hidden' : CL.fmt(p.likes);
+    const c6 = tr.insertCell(); c6.className = 'cl-tier-' + p.tier; c6.textContent = p.tier;
+  });
+});
+</script>
+
+<p class="site-foot">Data Politik · Heurística. Snapshot of public Instagram posts collected on 29 Nov 2026. Download the data as <a href="data/posts.json">JSON</a>.</p>
+</div>
+</body>
+</html>
