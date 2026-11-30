@@ -405,7 +405,7 @@ dash.draw('days', (el) => {
   el.replaceChildren();
   const svg = d3.select(el).append('svg')
     .attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
-    .attr('role', 'img').attr('aria-label', 'Posts per day from 26 to 29 November, stacked by stance');
+    .attr('role', 'img').attr('aria-label', 'Posts per day since the debate, stacked by stance');
   svg.append('g').attr('transform', `translate(${m.l},0)`)
     .call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickPadding(6))
     .call((g) => g.select('.domain').remove());
