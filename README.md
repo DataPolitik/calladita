@@ -5,6 +5,7 @@ How Instagram reacted to Alberto Núñez Feijóo's "y usted, calladita" to Ada C
 Live page: https://datapolitik.github.io/calladita/
 
 - `index.html` — the dashboard (static, uses d3 from cdnjs)
-- `data/posts.json` — 289 public Instagram posts collected on 29 Nov 2026, with date, account, likes, a caption excerpt, confidence tier and an approximate stance label
+- `data/posts.json` — 422 public Instagram posts collected on 29 and 30 Nov 2026, with date, account, latest likes and comments, a caption excerpt, confidence tier, availability and an approximate stance label
+- `data/snapshots.json` — likes, comments and availability of each post at every sweep, used to measure growth
 
 Data Politik · Heurística
